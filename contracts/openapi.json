@@ -148,6 +148,34 @@
         "tags": [
           "Auth"
         ]
+      },
+      "patch": {
+        "operationId": "AuthController_updateMe",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateProfileDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated user profile"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Update profile (name, avatarUrl, phone)",
+        "tags": [
+          "Auth"
+        ]
       }
     },
     "/auth/forgot-password": {
@@ -408,6 +436,85 @@
         ]
       }
     },
+    "/oauth/authorize": {
+      "get": {
+        "operationId": "OauthController_authorize",
+        "parameters": [
+          {
+            "name": "response_type",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "example": "code",
+              "type": "string"
+            }
+          },
+          {
+            "name": "client_id",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "example": "my-client-id",
+              "type": "string"
+            }
+          },
+          {
+            "name": "redirect_uri",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "example": "https://app.example.com/callback",
+              "type": "string"
+            }
+          },
+          {
+            "name": "scope",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "openid profile email",
+              "type": "string"
+            }
+          },
+          {
+            "name": "state",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "random_state_string",
+              "type": "string"
+            }
+          },
+          {
+            "name": "code_challenge",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM",
+              "type": "string"
+            }
+          },
+          {
+            "name": "code_challenge_method",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "S256",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "OAuth2/OIDC authorize endpoint (Authorization Code flow)",
+        "tags": [
+          "OAuth"
+        ]
+      }
+    },
     "/oauth/token": {
       "post": {
         "operationId": "OauthController_token",
@@ -417,7 +524,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/ClientCredentialsDto"
+                "$ref": "#/components/schemas/TokenRequestDto"
               }
             }
           }
@@ -427,7 +534,7 @@
             "description": ""
           }
         },
-        "summary": "client_credentials grant issuing a 1-hour M2M access token",
+        "summary": "OAuth2 token endpoint supporting client_credentials & authorization_code",
         "tags": [
           "OAuth"
         ]
@@ -1509,6 +1616,147 @@
         ]
       }
     },
+    "/domains": {
+      "post": {
+        "operationId": "DomainsController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateDomainDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create a domain and its initial administrator",
+        "tags": [
+          "Domains"
+        ]
+      },
+      "get": {
+        "operationId": "DomainsController_findAll",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List all domains",
+        "tags": [
+          "Domains"
+        ]
+      }
+    },
+    "/domains/{id}": {
+      "get": {
+        "operationId": "DomainsController_findOne",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get a domain by ID",
+        "tags": [
+          "Domains"
+        ]
+      },
+      "patch": {
+        "operationId": "DomainsController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateDomainDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Update a domain",
+        "tags": [
+          "Domains"
+        ]
+      },
+      "delete": {
+        "operationId": "DomainsController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Delete a domain",
+        "tags": [
+          "Domains"
+        ]
+      }
+    },
     "/permissions": {
       "get": {
         "operationId": "PermissionsController_findAll",
@@ -1898,6 +2146,11 @@
           "password": {
             "type": "string",
             "example": "password123"
+          },
+          "domain": {
+            "type": "string",
+            "example": "https://pesanggrahan.example.com",
+            "description": "Domain origin or domain ID"
           }
         },
         "required": [
@@ -1912,6 +2165,23 @@
             "type": "string",
             "description": "Opaque refresh token. Optional when supplied via the HttpOnly cookie.",
             "example": "pFq7...opaque-token"
+          }
+        }
+      },
+      "UpdateProfileDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "Ada Lovelace"
+          },
+          "avatarUrl": {
+            "type": "string",
+            "example": "https://minio.soerjo.id/avatars/ada.jpg"
+          },
+          "phone": {
+            "type": "string",
+            "example": "+6281234567890"
           }
         }
       },
@@ -2024,21 +2294,36 @@
           }
         }
       },
-      "ClientCredentialsDto": {
+      "TokenRequestDto": {
         "type": "object",
         "properties": {
+          "grant_type": {
+            "type": "string",
+            "example": "authorization_code"
+          },
           "client_id": {
             "type": "string",
-            "example": "svc_0123456789abcdef01234567"
+            "example": "my-client-id"
           },
           "client_secret": {
             "type": "string",
-            "example": "raWbWtv8pOCUY0Qtl-YlU8gp7RVDH9gtOWJU_2NDmJw"
+            "example": "secret"
+          },
+          "code": {
+            "type": "string",
+            "example": "AUTH_CODE_XYZ"
+          },
+          "redirect_uri": {
+            "type": "string",
+            "example": "https://app.example.com/callback"
+          },
+          "code_verifier": {
+            "type": "string",
+            "example": "dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk"
           }
         },
         "required": [
-          "client_id",
-          "client_secret"
+          "grant_type"
         ]
       },
       "CreateWebhookEndpointDto": {
@@ -2254,6 +2539,73 @@
         "required": [
           "permissionIds"
         ]
+      },
+      "CreateDomainDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Name of the domain/tenant",
+            "example": "Pesanggrahan Branch"
+          },
+          "origin": {
+            "type": "string",
+            "description": "Origin URL or hostname of the domain",
+            "example": "https://pesanggrahan.example.com"
+          },
+          "apiKey": {
+            "type": "string",
+            "description": "Optional API key for domain authentication",
+            "example": "dom_live_secret123"
+          },
+          "adminEmail": {
+            "type": "string",
+            "description": "Email address of the initial domain administrator",
+            "example": "admin@pesanggrahan.example.com"
+          },
+          "adminPassword": {
+            "type": "string",
+            "description": "Password for the initial domain administrator",
+            "example": "SuperSecret123!",
+            "minLength": 8
+          },
+          "adminName": {
+            "type": "string",
+            "description": "Full name of the initial domain administrator",
+            "example": "Domain Admin"
+          }
+        },
+        "required": [
+          "name",
+          "origin",
+          "adminEmail",
+          "adminPassword"
+        ]
+      },
+      "UpdateDomainDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Name of the domain/tenant",
+            "example": "Pesanggrahan Branch"
+          },
+          "origin": {
+            "type": "string",
+            "description": "Origin URL or hostname of the domain",
+            "example": "https://pesanggrahan.example.com"
+          },
+          "apiKey": {
+            "type": "string",
+            "description": "Optional API key for domain authentication",
+            "example": "dom_live_secret123"
+          },
+          "isActive": {
+            "type": "boolean",
+            "description": "Whether the domain is active",
+            "example": true
+          }
+        }
       },
       "CreatePermissionDto": {
         "type": "object",

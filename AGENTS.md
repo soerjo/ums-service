@@ -32,10 +32,11 @@ src/
     middleware/           request-logging.middleware (+ metrics)
     utils/                password.util (argon2id), jwk.util (kid RFC 7638), cookie.util
   modules/
-    auth/                 register, login, refresh, logout, logout-all, me, JWKS
+    auth/                 register, login, refresh, logout, logout-all, me, JWKS (+ sessions/)
     users/ roles/ permissions/ organizations/   admin-gated CRUD
-    health/ metrics/
-prisma/schema.prisma      9 model + 2 enum
+    clients/ (+oauth/, webhooks) domains/ federation/ mfa/
+    security-policies/ audit/ health/ metrics/
+prisma/schema.prisma      21 model + 4 enum (multi-schema)
 docs/                     dokumentasi Tier-1 (lihat docs/README.md)
 docs/platform/PLATFORM.md GENERATED — disinkron dari repo platform-docs, jangan diedit
 ```
@@ -65,6 +66,15 @@ File baru: modul bisnis di `src/modules/<domain>/`, helper lintas modul di `src/
 - `roles/` — CRUD + `PUT /:id/permissions` — role `ums:admin`
 - `permissions/` — CRUD — role `ums:admin`
 - `orgs/` — CRUD + `GET/POST /:id/members` + `DELETE /:id/members/:userId` — role `ums:admin`
+- `clients/` — CRUD + `POST /:id/revoke` — role `ums:admin`; `oauth/` — `GET authorize` · `POST token` (`@Public()`, PKCE S256)
+- `webhooks/` — CRUD + `POST /:id/test` — role `ums:admin`
+- `domains/` — CRUD — role `ums:admin`
+- `federation/idps` — `GET/POST` (+ `PATCH/DELETE /:id` khusus admin); `auth/oidc/` — `GET /:idpId/start` · `GET /:idpId/callback` (`@Public()`)
+- `mfa/` — `POST enroll/confirm/disable/challenge` (challenge `@Public()`)
+- `security-policies/` — `GET /` · `PATCH /` — role `ums:admin`
+- `audit-logs/` — `GET /` · `POST purge` — role `ums:admin`
+- `auth/sessions/` — `GET /` (sesi sendiri) · `DELETE /:id` (cabut sesi + family)
+- `users/:id/sessions` — `GET /` · `DELETE /` — role `ums:admin`
 - `health/` — `GET /` (`@Public()`)
 - `/metrics` — di **luar** prefix `/api`, raw Express handler, melewati guard dan interceptor
 
@@ -73,7 +83,10 @@ Role admin = konstanta `UMS_ADMIN_ROLE = 'ums:admin'` (`src/modules/auth/auth.co
 ## Model data
 
 `User` · `Session` · `Role` · `Permission` · `RolePermission` · `UserRole` · `Organization` ·
-`OrgMember` · `AuthToken`, enum `UserStatus` dan `AuthTokenType`. Detail: `docs/01-data-model.md`.
+`OrgMember` · `AuthToken` · `AuthorizationCode` · `AuditLog` · `MfaFactor` · `PasswordHistory` ·
+`LoginAttempt` · `SecurityPolicy` · `ApiClient` · `WebhookEndpoint` · `WebhookDelivery` ·
+`IdentityProvider` · `OutboxEvent` · `Domain` (21 model), enum `UserStatus`, `AuthTokenType`,
+`WebhookDeliveryStatus`, `OutboxStatus`. Detail: `docs/01-data-model.md`.
 
 ## Auth
 
@@ -102,7 +115,7 @@ Daftar lengkap + nilai deployment nyata: `docs/03-operations.md`.
 - `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` / `GOOGLE_CALLBACK_URL` masih divalidasi padahal
   Google OAuth sudah dihapus.
 - `JWT_REFRESH_EXPIRATION` default `7d`, sementara desain menyebut `30d` — harus di-set eksplisit.
-- Belum ada helmet; CORS terbuka bila `CORS_ORIGINS` kosong.
+- Helmet sudah terdaftar (`src/main.ts`); `CORS_ORIGINS` kosong berarti dev allow-all (sengaja per constitution) — set eksplisit di produksi.
 - Cakupan test tipis; e2e bersifat opt-in dan butuh DB hidup.
 
 ## Non-goals
@@ -113,6 +126,8 @@ Daftar lengkap + nilai deployment nyata: `docs/03-operations.md`.
 
 ## Alur SDD
 
-`/speckit.specify` → `/speckit.clarify` → `/speckit.plan` → `/speckit.tasks` → `/speckit.implement`
+/speckit.specify` → `/speckit.clarify` → `/speckit.plan` → `/speckit.tasks` → `/speckit.implement`
 → `/speckit.converge`. Konstitusi repo: `.specify/memory/constitution.md`.
+Baseline brownfield: `specs/000-baseline-ums-service/`. Perubahan yang juga menyentuh
+`ums-fe` mengikuti `docs/04-paired-changes.md` (BE dulu, kontrak beku, baru FE).
 Pekerjaan lintas repo dimulai dari epic di repo `platform-docs`.

@@ -7,6 +7,7 @@ lihat `docs/platform/PLATFORM.md` (GENERATED) atau repo `soerjo/platform-docs`.
 - `01-data-model.md` — ERD + invariant + index + kebijakan migrasi
 - `02-patterns.md` — pola modul, guard, error, dan anti-pattern
 - `03-operations.md` — env, build, port, deployment
+- `04-paired-changes.md` — konvensi perubahan berpasangan dengan `ums-fe`
 - `platform/PLATFORM.md` — **GENERATED**, disinkron dari `platform-docs`, jangan diedit
 
 Kontrak HTTP bukan dokumen tulisan tangan: sumbernya `SwaggerModule` → `contracts/openapi.json`.
