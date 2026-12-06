@@ -1,7 +1,9 @@
 # Data Model — ums-service
 
-PostgreSQL via Prisma 6. Sumber kebenaran: `prisma/schema.prisma` (12 model, 3 enum).
-Diagram di bawah digenerate ulang dari schema — jika schema berubah, perbarui dokumen ini di PR yang sama.
+PostgreSQL via Prisma 6. Sumber kebenaran: `prisma/schema.prisma` (21 model, 4 enum;
+multiSchema `identity`/`auth`/`security`/`integration`).
+Diagram ERD di bawah mencakup subset inti identitas/RBAC/organisasi/client/webhook —
+`prisma/schema.prisma` tetap sumber kebenaran penuh; jika schema berubah, perbarui dokumen ini di PR yang sama.
 
 ## ERD
 
@@ -19,7 +21,8 @@ erDiagram
 
     users {
         uuid id PK
-        string email UK
+        string email UK-per-domain
+        uuid domainId FK "nullable (global)"
         string passwordHash
         string name "nullable"
         datetime emailVerifiedAt "nullable"
@@ -127,7 +130,7 @@ erDiagram
 - `sessions(userId)` dan `sessions(family)` — pencarian sesi per user dan pencabutan satu family.
 - `auth_tokens(userId, type)` — composite, untuk mencari token verifikasi/reset aktif per user.
 - `webhook_deliveries(endpointId, createdAt)` — composite, membaca riwayat pengiriman per endpoint.
-- Unique: `users.email`, `roles.name`, `permissions.name`, `organizations.name`,
+- Unique: `users.(email, domainId)` (email yang sama boleh ada di domain berbeda / `null` global), `roles.name`, `permissions.name`, `organizations.name`,
   `sessions.refreshHash`, `auth_tokens.tokenHash`, `api_clients.clientId`.
 
 ## Kebijakan migrasi
